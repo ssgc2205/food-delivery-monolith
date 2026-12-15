@@ -1,0 +1,26 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: food-delivery-monolith
+
+  # One database for the whole app (that's the "monolith" part).
+  # H2 runs in memory: data resets on every restart.
+  datasource:
+    url: jdbc:h2:mem:fooddb
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop   # Hibernate creates tables from the @Entity classes
+    open-in-view: false       # DB access stays inside the service layer
+    show-sql: true            # print SQL in the console so you can see what JPA does
+
+app:
+  jwt:
+    # Must be at least 32 characters for HS256. In real life, load from an env variable.
+    secret: change-me-this-is-a-demo-secret-key-1234567890
+    expiration-ms: 86400000   # 24 hours
+  seed-demo-data: true

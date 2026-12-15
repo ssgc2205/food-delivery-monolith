@@ -1,0 +1,12 @@
+# Start:  docker compose up --build
+# Stop:   docker compose down
+services:
+  app:
+    build: .
+    container_name: food-delivery-monolith
+    ports:
+      - "8080:8080"          # your machine's port : container's port
+    environment:
+      # Overrides app.jwt.secret in application.yml (Spring maps APP_JWT_SECRET -> app.jwt.secret).
+      # Must be at least 32 characters.
+      APP_JWT_SECRET: please-change-this-docker-secret-key-0123456789

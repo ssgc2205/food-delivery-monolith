@@ -1,0 +1,64 @@
+### Sample requests. Run top to bottom in IntelliJ (built in) or VS Code (REST Client extension).
+### Copy the "token" from the login responses into the variables below.
+
+@base = http://localhost:8080
+@ownerToken = PASTE_OWNER_TOKEN
+@customerToken = PASTE_CUSTOMER_TOKEN
+
+### 1. Login as the demo owner
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"email": "owner@demo.com", "password": "password123"}
+
+### 2. Login as the demo customer
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"email": "customer@demo.com", "password": "password123"}
+
+### 3. Browse restaurants (no token needed)
+GET {{base}}/api/restaurants
+
+### 4. View a menu (no token needed)
+GET {{base}}/api/restaurants/1/menu
+
+### 5. Owner adds a menu item
+POST {{base}}/api/restaurants/1/menu
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{"name": "Vada (2 pcs)", "price": 45.00}
+
+### 6. Customer places an order: 2 Masala Dosa + 1 Filter Coffee = 210.00
+POST {{base}}/api/orders
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{"restaurantId": 1, "items": [{"menuItemId": 1, "quantity": 2}, {"menuItemId": 3, "quantity": 1}]}
+
+### 7. Owner sees incoming orders
+GET {{base}}/api/orders/restaurant/1
+Authorization: Bearer {{ownerToken}}
+
+### 8. Owner accepts order 1 (then try PREPARING, OUT_FOR_DELIVERY, DELIVERED)
+PATCH {{base}}/api/orders/1/status
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{"status": "ACCEPTED"}
+
+### 9. Customer's order history
+GET {{base}}/api/orders/my
+Authorization: Bearer {{customerToken}}
+
+### 10. Customer tries to cancel (fails with 400 once the order is ACCEPTED)
+POST {{base}}/api/orders/1/cancel
+Authorization: Bearer {{customerToken}}
+
+### 11. Customer tries to create a restaurant (fails with 403: wrong role)
+POST {{base}}/api/restaurants
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{"name": "Nope", "address": "Nowhere"}
